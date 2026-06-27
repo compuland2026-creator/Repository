@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نتائج الطلاب - إدارة فاقوس التعليمية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(145deg, #f0f4fa 0%, #d9e2ef 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1150px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 40px;
+            box-shadow: 0 25px 60px rgba(26, 58, 92, 0.25);
+            padding: 30px 35px 45px;
+            transition: 0.3s;
+            border: 1px solid rgba(201, 168, 76, 0.25);
+        }
+
+        .main-header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 4px solid #c9a84c;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .main-header::after {
+            content: "★";
+            position: absolute;
+            bottom: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            padding: 0 15px;
+            color: #c9a84c;
+            font-size: 22px;
+        }
+
+        .logo-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .logo-icon {
+            font-size: 50px;
+            color: #1a3a5c;
+            background: #f5f0e1;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #c9a84c;
+        }
+
+        .title-group h1 {
+            font-size: 28px;
+            font-weight: 900;
+            color: #1a3a5c;
+            letter-spacing: 1px;
+            margin: 0;
+        }
+
+        .title-group .sub {
+            color: #7a8b9e;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .title-group .sub i {
+            color: #c9a84c;
+            margin: 0 4px;
+        }
+
+        .search-section {
+            background: #f8faff;
+            padding: 25px 20px;
+            border-radius: 60px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.04), 0 8px 20px rgba(26,58,92,0.08);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            border: 1px solid #e9edf4;
+        }
+
+        .search-section input {
+            flex: 1 1 260px;
+            padding: 16px 24px;
+            border: 2px solid #dce3ed;
+            border-radius: 60px;
+            font-size: 18px;
+            font-family: 'Tajawal', sans-serif;
+            background: #fff;
+            transition: 0.25s;
+            outline: none;
+            color: #1a2b3c;
+        }
+
+        .search-section input:focus {
+            border-color: #c9a84c;
+            box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.2);
+        }
+
+        .search-section input::placeholder {
+            color: #a0b1c7;
+            font-weight: 400;
+        }
+
+        .search-section .btn-search {
+            background: #1a3a5c;
+            color: #fff;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 60px;
+            font-size: 20px;
+            font-weight: 700;
+            font-family: 'Tajawal', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.25s;
+            box-shadow: 0 6px 0 #0f263b;
+            border: 1px solid #2a4a6c;
+        }
+
+        .search-section .btn-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #0f263b;
+            background: #254f77;
+        }
+
+        .search-section .btn-search:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #0f263b;
+        }
+
+        .file-upload-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #edf3fa;
+            padding: 5px 18px 5px 10px;
+            border-radius: 60px;
+            border: 1px dashed #b3c7dd;
+        }
+
+        .file-upload-wrapper label {
+            background: #c9a84c;
+            color: #1a2b3c;
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #b8963a;
+        }
+
+        .file-upload-wrapper label:hover {
+            background: #b8963a;
+            transform: scale(1.02);
+        }
+
+        .file-upload-wrapper input[type="file"] {
+            display: none;
+        }
+
+        .file-upload-wrapper .file-name {
+            font-size: 14px;
+            color: #1a3a5c;
+            font-weight: 500;
+            max-width: 150px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-upload-wrapper .file-name i {
+            color: #4caf50;
+            margin-left: 4px;
+        }
+
+        .status-msg {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            padding: 15px 0;
+            margin: 10px 0 20px;
+            border-radius: 40px;
+            background: #fff6e5;
+            border-right: 6px solid #c9a84c;
+            color: #7a5f1a;
+        }
+
+        .status-msg i {
+            margin-left: 10px;
+            color: #c9a84c;
+        }
+
+        .certificate-wrapper {
+            display: none;
+            animation: fadeUp 0.5s ease;
+        }
+
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .certificate {
+            background: #ffffff;
+            border: 6px double #c9a84c;
+            border-radius: 32px;
+            padding: 30px 35px 35px;
+            box-shadow: 0 15px 40px rgba(26, 58, 92, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .certificate::before {
+            content: "";
+            position: absolute;
+            top: -30px;
+            right: -30px;
+            width: 120px;
+            height: 120px;
+            background: rgba(201, 168, 76, 0.06);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .certificate::after {
+            content: "";
+            position: absolute;
+            bottom: -40px;
+            left: -40px;
+            width: 180px;
+            height: 180px;
+            background: rgba(26, 58, 92, 0.04);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .cert-head {
+            text-align: center;
+            border-bottom: 3px solid #c9a84c;
+            padding-bottom: 18px;
+            margin-bottom: 22px;
+            position: relative;
+        }
+
+        .cert-head .org-name {
+            font-size: 28px;
+            font-weight: 900;
+            color: #1a3a5c;
+            letter-spacing: 2px;
+            line-height: 1.4;
+        }
+
+        .cert-head .org-name span {
+            color: #c9a84c;
+        }
+
+        .cert-head .org-sub {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2c4a6a;
+            margin-top: 2px;
+        }
+
+        .cert-head .school-name {
+            font-size: 24px;
+            font-weight: 900;
+            color: #1a3a5c;
+            background: #f5f0e1;
+            display: inline-block;
+            padding: 4px 35px;
+            border-radius: 60px;
+            margin: 6px 0 4px;
+            letter-spacing: 1px;
+        }
+
+        .cert-head .dedication {
+            font-size: 20px;
+            font-weight: 900;
+            color: #1a3a5c;
+            background: #e8f0fe;
+            display: inline-block;
+            padding: 10px 35px;
+            border-radius: 60px;
+            border: 2px solid #1a3a5c;
+            margin-top: 10px;
+            line-height: 1.6;
+            box-shadow: 0 4px 12px rgba(26,58,92,0.1);
+        }
+
+        .cert-head .dedication i {
+            color: #c9a84c;
+            margin: 0 8px;
+        }
+
+        .student-info {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            background: #f5f9ff;
+            padding: 12px 22px;
+            border-radius: 60px;
+            margin-bottom: 25px;
+            border: 1px solid #dce6f2;
+            font-size: 17px;
+            font-weight: 700;
+            color: #1a3a5c;
+            gap: 8px 15px;
+        }
+
+        .student-info .label {
+            color: #7a8b9e;
+            font-weight: 400;
+        }
+
+        .student-info .value {
+            color: #0f263b;
+            border-bottom: 2px dotted #c9a84c;
+            padding: 0 6px;
+        }
+
+        .grades-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 16px;
+            margin-bottom: 22px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+
+        .grades-table th {
+            background: #1a3a5c;
+            color: #fff;
+            font-weight: 700;
+            padding: 12px 6px;
+            text-align: center;
+            border: 1px solid #2a4a6c;
+        }
+
+        .grades-table td {
+            padding: 10px 6px;
+            text-align: center;
+            border: 1px solid #dfe7f0;
+            background: #fff;
+        }
+
+        .grades-table tr:nth-child(even) td {
+            background: #fafcff;
+        }
+
+        .grades-table .subject-name {
+            font-weight: 700;
+            color: #1a2b3c;
+        }
+
+        .grades-table .max-score,
+        .grades-table .min-score {
+            color: #7a8b9e;
+            font-size: 14px;
+        }
+
+        .grades-table .student-score {
+            font-weight: 900;
+            font-size: 19px;
+            color: #1a3a5c;
+        }
+
+        .grades-table .student-score.pass {
+            color: #2e7d32;
+        }
+
+        .grades-table .student-score.fail {
+            color: #c62828;
+        }
+
+        .result-summary {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            background: #f5f0e1;
+            padding: 18px 25px;
+            border-radius: 60px;
+            border: 2px solid #c9a84c;
+            margin-top: 10px;
+            gap: 12px;
+        }
+
+        .result-summary .total-box {
+            font-size: 22px;
+            font-weight: 900;
+            color: #1a3a5c;
+        }
+
+        .result-summary .total-box span {
+            background: #1a3a5c;
+            color: #fff;
+            padding: 2px 20px;
+            border-radius: 40px;
+            margin-right: 8px;
+            font-size: 26px;
+        }
+
+        .result-summary .percent-box {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a3a5c;
+        }
+
+        .result-summary .percent-box span {
+            background: #c9a84c;
+            color: #1a2b3c;
+            padding: 2px 18px;
+            border-radius: 40px;
+            margin-right: 6px;
+        }
+
+        .result-summary .status-box {
+            font-size: 26px;
+            font-weight: 900;
+            padding: 6px 30px;
+            border-radius: 60px;
+            letter-spacing: 1px;
+        }
+
+        .status-box.success {
+            background: #2e7d32;
+            color: #fff;
+            border: 2px solid #1b5e20;
+        }
+
+        .status-box.fail {
+            background: #c62828;
+            color: #fff;
+            border: 2px solid #b71c1c;
+        }
+
+        .result-summary .grade-box {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a3a5c;
+        }
+
+        .result-summary .grade-box span {
+            background: #1a3a5c;
+            color: #fff;
+            padding: 2px 22px;
+            border-radius: 40px;
+            margin-right: 6px;
+        }
+
+        .print-actions {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn-print {
+            background: #c9a84c;
+            color: #1a2b3c;
+            border: none;
+            padding: 16px 50px;
+            border-radius: 60px;
+            font-size: 22px;
+            font-weight: 900;
+            font-family: 'Tajawal', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: 0.25s;
+            box-shadow: 0 6px 0 #a8873a;
+            border: 1px solid #b8963a;
+        }
+
+        .btn-print:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 #a8873a;
+            background: #dbb95a;
+        }
+
+        .btn-print:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #a8873a;
+        }
+
+        .btn-print i {
+            font-size: 28px;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 20px 12px; }
+            .certificate { padding: 18px 12px; }
+            .cert-head .org-name { font-size: 20px; }
+            .cert-head .school-name { font-size: 18px; padding: 2px 15px; }
+            .cert-head .dedication { font-size: 16px; padding: 6px 15px; }
+            .student-info { font-size: 14px; flex-direction: column; align-items: center; gap: 4px; }
+            .grades-table { font-size: 13px; }
+            .grades-table .student-score { font-size: 16px; }
+            .grades-table th,
+            .grades-table td { padding: 6px 4px; }
+            .result-summary { flex-direction: column; align-items: center; text-align: center; }
+            .result-summary .status-box { font-size: 20px; padding: 4px 20px; }
+            .search-section { flex-direction: column; padding: 18px 12px; }
+            .search-section input { width: 100%; }
+            .btn-search { width: 100%; justify-content: center; }
+            .file-upload-wrapper { width: 100%; justify-content: center; }
+            .main-header .logo-icon { width: 60px; height: 60px; font-size: 35px; }
+            .title-group h1 { font-size: 20px; }
+        }
+
+        @media print {
+            body { background: #fff; padding: 0; }
+            .container { box-shadow: none; border: none; padding: 10px; }
+            .search-section,
+            .print-actions,
+            .file-upload-wrapper,
+            .status-msg { display: none !important; }
+            .certificate { border: 4px double #c9a84c; box-shadow: none; }
+            .certificate-wrapper { display: block !important; }
+            .result-summary .status-box { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .grades-table th { background: #1a3a5c !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .result-summary { background: #f5f0e1 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .cert-head .dedication { background: #e8f0fe !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="appContainer">
+    <header class="main-header">
+        <div class="logo-area">
+            <div class="logo-icon">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <div class="title-group">
+                <h1>نتائج الطلاب</h1>
+                <div class="sub">
+                    <i class="fas fa-star"></i> إدارة فاقوس التعليمية <i class="fas fa-star"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="search-section">
+        <input type="text" id="searchInput" placeholder="🔍 ابحث بالاسم أو رقم الجلوس ...">
+        <button class="btn-search" id="searchBtn"><i class="fas fa-search"></i> بحث</button>
+        <div class="file-upload-wrapper" style="display:none;">
+            <label for="fileInput"><i class="fas fa-file-excel"></i> تحميل الملف</label>
+            <input type="file" id="fileInput" accept=".xlsx,.xls">
+            <span class="file-name" id="fileName"><i class="fas fa-check-circle"></i> فاقوس.xlsx</span>
+        </div>
+    </section>
+
+    <div id="statusMsg" class="status-msg" style="display: none;">
+        <i class="fas fa-info-circle"></i> <span id="statusText">جاري التحميل...</span>
+    </div>
+
+    <div id="certificateWrapper" class="certificate-wrapper">
+        <div class="certificate" id="certificateContent">
+            <div class="cert-head">
+                <div class="org-name">إدارة <span>فاقوس</span> التعليمية</div>
+                <div class="org-sub">إدارة فاقوس التعليمية</div>
+                <div class="school-name">🏫 مدرسة الروضة الإعدادية</div>
+                <div class="dedication">
+                    <i class="fas fa-pen-fancy"></i> إعداد وإهداء الأستاذ / عمرو الشربيني <br>
+                    معلم أول أ مادة العلوم و العلوم المتكاملة و الفيزياء <i class="fas fa-pen-fancy"></i>
+                </div>
+            </div>
+
+            <div class="student-info" id="studentInfo">
+                <div><span class="label">الاسم :</span> <span class="value" id="studentName">—</span></div>
+                <div><span class="label">رقم الجلوس :</span> <span class="value" id="studentSeat">—</span></div>
+                <div><span class="label">الإدارة :</span> <span class="value" id="studentAdmin">—</span></div>
+                <div><span class="label">المدرسة :</span> <span class="value" id="studentSchool">—</span></div>
+            </div>
+
+            <table class="grades-table" id="gradesTable">
+                <thead>
+                    <tr>
+                        <th>المادة</th>
+                        <th>النهاية العظمى</th>
+                        <th>النهاية الصغرى</th>
+                        <th>درجة الطالب</th>
+                    </tr>
+                </thead>
+                <tbody id="gradesBody">
+                </tbody>
+            </table>
+
+            <div class="result-summary" id="resultSummary">
+                <div class="total-box">المجموع الكلي : <span id="totalScore">0</span> / 280</div>
+                <div class="percent-box">النسبة المئوية : <span id="percentScore">0%</span></div>
+                <div class="grade-box">التقدير : <span id="gradeLabel">—</span></div>
+                <div class="status-box" id="statusBadge">—</div>
+            </div>
+        </div>
+
+        <div class="print-actions">
+            <button class="btn-print" id="printBtn"><i class="fas fa-print"></i> طباعة الشهادة</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ===== المواد الأساسية (تدخل في المجموع 280) =====
+        const SUBJECTS = [
+            { key: 'عربى', max: 80, min: 40 },
+            { key: 'انجليزى', max: 60, min: 30 },
+            { key: 'دراسات', max: 40, min: 20 },
+            { key: 'رياضيات', max: 60, min: 30 },
+            { key: 'علوم', max: 40, min: 20 }
+        ];
+
+        // ===== المواد الإضافية (لا تدخل في المجموع 280، ولكن لها نهايات وتؤثر على النجاح/الرسوب) =====
+        const NON_TOTAL_SUBJECTS = [
+            { key: 'جبر', max: 30, min: 15 },
+            { key: 'هندسة', max: 30, min: 15 },
+            { key: 'التربية الدينية', max: 40, min: 20 },
+            { key: 'الحاسب', max: 20, min: 10 },
+            { key: 'تربية فنية', max: 20, min: 10 }
+        ];
+
+        // دمج الكل للعرض في الجدول
+        const ALL_SUBJECTS = [...SUBJECTS, ...NON_TOTAL_SUBJECTS];
+        const MAIN_KEYS = new Set(SUBJECTS.map(s => s.key));
+        const TOTAL_MAX = 280;
+
+        // ===== مراجع DOM =====
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
+        const statusMsg = document.getElementById('statusMsg');
+        const statusText = document.getElementById('statusText');
+        const certWrapper = document.getElementById('certificateWrapper');
+        const studentName = document.getElementById('studentName');
+        const studentSeat = document.getElementById('studentSeat');
+        const studentAdmin = document.getElementById('studentAdmin');
+        const studentSchool = document.getElementById('studentSchool');
+        const gradesBody = document.getElementById('gradesBody');
+        const totalScore = document.getElementById('totalScore');
+        const percentScore = document.getElementById('percentScore');
+        const gradeLabel = document.getElementById('gradeLabel');
+        const statusBadge = document.getElementById('statusBadge');
+        const printBtn = document.getElementById('printBtn');
+
+        let studentsData = [];
+
+        function showStatus(msg, isError = false) {
+            statusMsg.style.display = 'block';
+            statusText.textContent = msg;
+            statusMsg.style.background = isError ? '#ffe5e5' : '#fff6e5';
+            statusMsg.style.borderRightColor = isError ? '#c62828' : '#c9a84c';
+        }
+
+        function hideStatus() {
+            statusMsg.style.display = 'none';
+        }
+
+        function getGrade(percent) {
+            if (percent >= 90) return 'ممتاز';
+            if (percent >= 80) return 'جيد جداً';
+            if (percent >= 70) return 'جيد';
+            if (percent >= 60) return 'مقبول';
+            return 'ضعيف';
+        }
+
+        function renderCertificate(student) {
+            if (!student) {
+                certWrapper.style.display = 'none';
+                return;
+            }
+
+            studentName.textContent = student['اسم الطالب'] || student['الاسم'] || '—';
+            studentSeat.textContent = student['رقم الجلوس'] || '—';
+            studentAdmin.textContent = student['الادارة'] || '—';
+            studentSchool.textContent = student['المدرسة'] || '—';
+
+            let html = '';
+            let total = 0;
+            let allPass = true;
+
+            for (let sub of ALL_SUBJECTS) {
+                const score = parseFloat(student[sub.key]) || 0;
+                const isMain = MAIN_KEYS.has(sub.key);
+                let pass = true;
+
+                if (isMain) {
+                    total += score;
+                }
+
+                pass = score >= sub.min;
+                if (!pass) allPass = false;
+
+                const passClass = pass ? 'pass' : 'fail';
+                html += `
+                    <tr>
+                        <td class="subject-name">${sub.key}</td>
+                        <td class="max-score">${sub.max}</td>
+                        <td class="min-score">${sub.min}</td>
+                        <td class="student-score ${passClass}">${score.toFixed(1)}</td>
+                    </tr>
+                `;
+            }
+            gradesBody.innerHTML = html;
+
+            const percent = (total / TOTAL_MAX) * 100;
+            const grade = getGrade(percent);
+            totalScore.textContent = total.toFixed(1);
+            percentScore.textContent = percent.toFixed(1) + '%';
+            gradeLabel.textContent = grade;
+
+            const status = allPass ? 'ناجح' : 'راسب';
+            statusBadge.textContent = status;
+            statusBadge.className = 'status-box ' + (allPass ? 'success' : 'fail');
+
+            certWrapper.style.display = 'block';
+            certWrapper.style.animation = 'none';
+            void certWrapper.offsetHeight;
+            certWrapper.style.animation = 'fadeUp 0.5s ease';
+        }
+
+        function performSearch() {
+            const query = searchInput.value.trim();
+            if (!query) {
+                showStatus('الرجاء إدخال اسم الطالب أو رقم الجلوس.', true);
+                certWrapper.style.display = 'none';
+                return;
+            }
+
+            if (studentsData.length === 0) {
+                showStatus('لم يتم تحميل أي بيانات. يرجى رفع ملف Excel.', true);
+                certWrapper.style.display = 'none';
+                return;
+            }
+
+            const found = studentsData.find(s => {
+                const name = (s['اسم الطالب'] || s['الاسم'] || '').trim();
+                const seat = (s['رقم الجلوس'] || '').toString().trim();
+                return name.includes(query) || seat === query;
+            });
+
+            if (found) {
+                hideStatus();
+                renderCertificate(found);
+            } else {
+                showStatus('⚠️ لم يتم العثور على طالب مطابق للبحث.', true);
+                certWrapper.style.display = 'none';
+            }
+        }
+
+        function loadExcelFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const json = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+                    if (!json || json.length === 0) {
+                        showStatus('الملف فارغ أو غير صحيح.', true);
+                        return;
+                    }
+
+                    studentsData = json.map(row => {
+                        let obj = {};
+                        obj['رقم الجلوس'] = row['رقم الجلوس'] || '';
+                        obj['الادارة'] = row['الادارة'] || '';
+                        obj['المدرسة'] = row['المدرسة'] || '';
+                        obj['اسم الطالب'] = row['اسم الطالب'] || row['الاسم'] || '';
+
+                        for (let sub of ALL_SUBJECTS) {
+                            obj[sub.key] = parseFloat(row[sub.key]) || 0;
+                        }
+                        return obj;
+                    });
+
+                    fileName.textContent = file.name + ' ✓';
+                    fileName.style.color = '#2e7d32';
+                    hideStatus();
+                    showStatus(`✅ تم تحميل ${studentsData.length} طالب بنجاح. ابحث بالاسم أو رقم الجلوس.`);
+
+                    if (searchInput.value.trim()) {
+                        performSearch();
+                    }
+                } catch (err) {
+                    showStatus('خطأ في قراءة الملف: ' + err.message, true);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // ----- تحميل الملف تلقائياً من نفس المجلد عند فتح الصفحة -----
+        function loadFileFromServer() {
+            fetch('فاقوس.xlsx')
+                .then(res => {
+                    if (!res.ok) throw new Error('File not found');
+                    return res.arrayBuffer();
+                })
+                .then(buffer => {
+                    const file = new File([buffer], 'فاقوس.xlsx', { type: 'application/octet-stream' });
+                    loadExcelFile(file);
+                })
+                .catch(() => {
+                    showStatus('📁 لم يتم العثور على ملف Excel تلقائياً. يمكنك رفعه يدوياً عبر زر التحميل (اختياري).', false);
+                    // إظهار زر التحميل اليدوي في حالة عدم وجود ملف
+                    document.querySelector('.file-upload-wrapper').style.display = 'flex';
+                });
+        }
+
+        // ===== أحداث =====
+        fileInput.addEventListener('change', function(e) {
+            if (this.files && this.files[0]) {
+                loadExcelFile(this.files[0]);
+            }
+        });
+
+        searchBtn.addEventListener('click', performSearch);
+
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                performSearch();
+            }
+        });
+
+        printBtn.addEventListener('click', function() {
+            window.print();
+        });
+
+        // ===== بداية التشغيل =====
+        showStatus('⏳ جاري تحميل البيانات ...', false);
+        loadFileFromServer(); // يحاول تحميل فاقوس.xlsx من نفس المجلد
+
+    })();
+</script>
+
+</body>
+</html>
